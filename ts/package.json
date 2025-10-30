@@ -1,0 +1,22 @@
+{
+  "name": "pentagon-train",
+  "version": "1.0.0",
+  "description": "",
+  "repository": {
+    "type": "git",
+    "url": "https://git.dmerej.info/dmerej/kata-pentagon-train.git"
+  },
+  "license": "ISC",
+  "author": "Dimiti Merejkowsky",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest --coverage",
+    "start": "ts-node main.ts"
+  },
+  "devDependencies": {
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {}
+}
