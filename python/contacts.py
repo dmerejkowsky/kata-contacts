@@ -35,14 +35,24 @@ class Contacts:
         )
         return cursor.fetchone()
 
+    def get_batches(self, num_contacts):
+        current_batch = []
+        for i in range(1, num_contacts + 1):
+            current_batch.append(((f"name-{i}", f"email-{i}@domain.tld")))
+            if i % 1_000 == 0:
+                print(i)
+                yield current_batch
+                current_batch = []
+        yield current_batch
 
-def insert_many_contacts(num_contacts):
-    print("Inserting {num_contacts} contacts ...")
-    # TODO - at the end of the call,
-    # the database should contain `num_contacts` contacts,
-    # from `email-1@domain.tod` to `email-{num_contacts}@domain.tld`,
-    # in this order
-    print("Done")
+    def insert_many_contacts(self, num_contacts):
+        print(f"Inserting {num_contacts} contacts ...")
+        for batch in self.get_batches(num_contacts):
+            self.insert_batch(batch)
+
+    def insert_batch(self, batch):
+        query = "INSERT INTO contacts (name, email) VALUES(?, ?)"
+        self.connection.executemany(query, batch)
 
 
 def main():
@@ -50,12 +60,12 @@ def main():
         sys.exit("Not enough arguments")
     num_contacts = int(sys.argv[1])
     db_path = Path("contacts.sqlite3")
-    insert_many_contacts(num_contacts)
+
+    contacts = Contacts(db_path)
+    contacts.insert_many_contacts(num_contacts)
 
     last_mail = f"email-{num_contacts}@domain.tld"
-    contacts = Contacts(db_path)
     print("Looking for email", last_mail)
-
     start = datetime.now()
     result = contacts.find_contact_with_email(f"email-{num_contacts}@domain.tld")
     end = datetime.now()
